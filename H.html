@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>心形生日惊喜</title>
+<style>
+  body {
+    font-family: "微软雅黑";
+    margin: 0;
+    overflow: hidden;
+    background: #fffafc;
+  }
+  /* 每个小弹窗样式 */
+  .tip {
+    position: fixed;
+    padding: 14px 26px;
+    border-radius: 18px;
+    font-size: 22px;
+    color: #333;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    text-align: center;
+    transition: all 2s ease;
+  }
+  /* 中央的“生日快乐”样式 */
+  .center-tip {
+    position: fixed;
+    font-size: 52px;
+    color: crimson;
+    font-weight: bold;
+    text-shadow: 2px 2px 14px rgba(255, 0, 80, 0.5);
+    transition: opacity 2s ease;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+
+<script>
+/* ==== 可调参数 ==== */
+const TOTAL_TIPS = 200;   // 弹窗数量，可调节
+const INTERVAL = 100;     // 弹窗出现间隔（毫秒）
+const HEART_SIZE = 20;    // ❤️ 心形缩放比例（影响大小）
+
+/* ==== 提示语与颜色 ==== */
+const tips = [
+  '多喝水哦~','保持微笑呀','每天都要元气满满','记得吃水果',
+  '保持好心情','好好爱自己','我想你了','梦想成真',
+  '期待下一次见面','金榜题名','顺顺利利','早点休息',
+  '愿所有烦恼都消失','别熬夜','今天过得开心嘛','天冷了，多穿衣服'
+];
+const colors = [
+  'lightpink','skyblue','lightgreen','lavender','lightyellow',
+  'plum','coral','bisque','aquamarine','mistyrose',
+  'honeydew','lavenderblush','oldlace'
+];
+
+/* ==== 存储创建的弹窗 ==== */
+let createdTips = [];
+
+/* ==== 随机创建小弹窗 ==== */
+function createRandomTip() {
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.textContent = tips[Math.floor(Math.random() * tips.length)];
+  tip.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+  // 初始随机位置
+  const x = Math.random() * (window.innerWidth - 250);
+  const y = Math.random() * (window.innerHeight - 100);
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y}px`;
+
+  document.body.appendChild(tip);
+  createdTips.push(tip);
+
+  // 达到上限后开始排布成心形
+  if (createdTips.length === TOTAL_TIPS) {
+    setTimeout(moveToHeart, 1000);
+  }
+}
+
+/* ==== 将弹窗移动成心形 ==== */
+function moveToHeart() {
+  // ❤️ 心形中心（屏幕正中）
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight / 2;
+
+  createdTips.forEach((tip, i) => {
+    // t：等分 [0, 2π] 的角度参数
+    const t = Math.PI - (2 * Math.PI * i / TOTAL_TIPS);
+
+    // ❤️ 心形曲线方程（笛卡尔参数式）
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+
+    // 按比例缩放并居中
+    const posX = centerX + x * HEART_SIZE;
+    const posY = centerY - y * HEART_SIZE;
+
+    // 平滑移动到目标位置
+    tip.style.left = `${posX}px`;
+    tip.style.top = `${posY}px`;
+  });
+
+  // ❤️ 延迟出现中央祝福
+  setTimeout(showBirthdayTip, 2200);
+}
+
+/* ==== 在中心显示“生日快乐” ==== */
+function showBirthdayTip() {
+  const center = document.createElement('div');
+  center.className = 'center-tip';
+  center.textContent = '🎉 生日快乐 ❤️';
+
+  // 居中定位
+  center.style.left = `${window.innerWidth / 2 - 180}px`;
+  center.style.top = `${window.innerHeight / 2 - 35}px`;
+
+  document.body.appendChild(center);
+
+  // 淡入动画
+  setTimeout(() => center.style.opacity = 1, 100);
+}
+
+/* ==== 页面加载后自动运行 ==== */
+window.onload = () => {
+  let count = 0;
+  const intervalId = setInterval(() => {
+    createRandomTip();
+    count++;
+    if (count >= TOTAL_TIPS) clearInterval(intervalId);
+  }, INTERVAL);
+};
+</script>
+
+</body>
+</html>
